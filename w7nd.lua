@@ -1,102 +1,94 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local Lighting = game:GetService("Lighting")
-local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local mouse = player:GetMouse()
 
-local cfg = {
-	Fly = false,
-	FlySpeed = 80,
-	Noclip = false,
-	SpeedHack = false,
-	WalkSpeed = 56,
-	JumpPower = 95,
-	InfJump = false,
-	Fullbright = false,
-	ClickTP = false,
+local vip = {
+	AutoChop = false,
+	ChopSpeed = 0.08, -- كلما قل الرقم زادت سرعة الضرب (انتبه لا ينزل عن 0.05 عشان ما يعلق)
 	AutoFruit = false,
-	AntiAFK = true,
-	SavedPos = nil
+	Fly = false,
+	FlySpeed = 85,
+	Noclip = false,
+	FastMove = false,
+	WalkSpeed = 52,
+	JumpPower = 90,
+	SavedBase = nil
 }
 
-local origLight = {
-	Ambient = Lighting.Ambient,
-	Brightness = Lighting.Brightness,
-	ClockTime = Lighting.ClockTime,
-	FogEnd = Lighting.FogEnd
-}
-
--- مانع الخمول (Anti-AFK)
-player.Idled:Connect(function()
-	if cfg.AntiAFK then
-		VirtualUser:CaptureController()
-		VirtualUser:ClickButton2(Vector2.zero)
-	end
-end)
-
--- بناء الواجهة
+-- واجهة VIP فخمة
 local gui = Instance.new("ScreenGui")
-gui.Name = "W6ndByWendStore"
+gui.Name = "W6ndChopEggVIP"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 325, 0, 455)
-main.Position = UDim2.new(0.04, 0, 0.17, 0)
-main.BackgroundColor3 = Color3.fromRGB(15, 17, 23)
+main.Size = UDim2.new(0, 340, 0, 480)
+main.Position = UDim2.new(0.03, 0, 0.15, 0)
+main.BackgroundColor3 = Color3.fromRGB(13, 14, 20)
 main.BorderSizePixel = 0
 main.Active = true
 main.Draggable = true
 main.Parent = gui
-Instance.new("UICorner", main).CornerRadius = UDim.new(0, 14)
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
 
-local mainStroke = Instance.new("UIStroke", main)
-mainStroke.Thickness = 1.5
-mainStroke.Color = Color3.fromRGB(0, 170, 255)
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 1.8
+stroke.Color = Color3.fromRGB(255, 195, 70)
 
-local grad = Instance.new("UIGradient", mainStroke)
-grad.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 185, 255)),
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 90, 255)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 220, 170))
+local strokeGrad = Instance.new("UIGradient", stroke)
+strokeGrad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 200, 75)),
+	ColorSequenceKeypoint.new(0.5, ColorSequenceKeypoint.new(155, 85, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 200, 75))
 })
 
-local topBar = Instance.new("Frame")
-topBar.Size = UDim2.new(1, 0, 0, 48)
-topBar.BackgroundColor3 = Color3.fromRGB(24, 28, 38)
-topBar.BorderSizePixel = 0
-topBar.Parent = main
-Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 14)
+local top = Instance.new("Frame")
+top.Size = UDim2.new(1, 0, 0, 56)
+top.BackgroundColor3 = Color3.fromRGB(22, 24, 34)
+top.BorderSizePixel = 0
+top.Parent = main
+Instance.new("UICorner", top).CornerRadius = UDim.new(0, 16)
 
-local titleLbl = Instance.new("TextLabel")
-titleLbl.Size = UDim2.new(1, -16, 0, 24)
-titleLbl.Position = UDim2.new(0, 12, 0, 4)
-titleLbl.BackgroundTransparency = 1
-titleLbl.Text = "W6nd by wend store"
-titleLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-titleLbl.Font = Enum.Font.GothamBold
-titleLbl.TextSize = 16
-titleLbl.Parent = topBar
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -20, 0, 26)
+title.Position = UDim2.new(0, 14, 0, 6)
+title.BackgroundTransparency = 1
+title.Text = "W6nd Chop & Egg • VIP EDITION"
+title.TextColor3 = Color3.fromRGB(255, 215, 105)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 16
+title.Parent = top
 
-local subLbl = Instance.new("TextLabel")
-subLbl.Size = UDim2.new(1, -16, 0, 16)
-subLbl.Position = UDim2.new(0, 12, 0, 26)
-subLbl.BackgroundTransparency = 1
-subLbl.Text = "All-in-One Hub | RightShift لإخفاء القائمة"
-subLbl.TextColor3 = Color3.fromRGB(130, 185, 255)
-subLbl.TextXAlignment = Enum.TextXAlignment.Left
-subLbl.Font = Enum.Font.Gotham
-subLbl.TextSize = 11
-subLbl.Parent = topBar
+local sub = Instance.new("TextLabel")
+sub.Size = UDim2.new(1, -20, 0, 18)
+sub.Position = UDim2.new(0, 14, 0, 31)
+sub.BackgroundTransparency = 1
+sub.Text = "by wend store | RightShift لإخفاء القائمة"
+sub.TextColor3 = Color3.fromRGB(175, 180, 205)
+sub.TextXAlignment = Enum.TextXAlignment.Left
+sub.Font = Enum.Font.GothamMedium
+sub.TextSize = 11
+sub.Parent = top
+
+local statusLbl = Instance.new("TextLabel")
+statusLbl.Size = UDim2.new(1, -24, 0, 24)
+statusLbl.Position = UDim2.new(0, 12, 0, 62)
+statusLbl.BackgroundColor3 = Color3.fromRGB(20, 22, 31)
+statusLbl.Text = "الحالة: جاهز للعمل بكفاءة عالية"
+statusLbl.TextColor3 = Color3.fromRGB(120, 235, 175)
+statusLbl.Font = Enum.Font.GothamSemibold
+statusLbl.TextSize = 11
+statusLbl.Parent = main
+Instance.new("UICorner", statusLbl).CornerRadius = UDim.new(0, 8)
 
 local scroll = Instance.new("ScrollingFrame")
-scroll.Size = UDim2.new(1, -16, 1, -82)
-scroll.Position = UDim2.new(0, 8, 0, 54)
+scroll.Size = UDim2.new(1, -20, 1, -98)
+scroll.Position = UDim2.new(0, 10, 0, 92)
 scroll.BackgroundTransparency = 1
 scroll.ScrollBarThickness = 4
 scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -104,75 +96,134 @@ scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 scroll.Parent = main
 
 local layout = Instance.new("UIListLayout", scroll)
-layout.Padding = UDim.new(0, 6)
+layout.Padding = UDim.new(0, 7)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 
-local footer = Instance.new("TextLabel")
-footer.Size = UDim2.new(1, -16, 0, 22)
-footer.Position = UDim2.new(0, 8, 1, -25)
-footer.BackgroundTransparency = 1
-footer.Text = "الحالة: جاهز • Anti-AFK مفعل"
-footer.TextColor3 = Color3.fromRGB(150, 165, 195)
-footer.Font = Enum.Font.GothamSemibold
-footer.TextSize = 11
-footer.Parent = main
-
-local function setStatus(txt)
-	footer.Text = "الحالة: " .. txt
+local function setStatus(msg, col)
+	statusLbl.Text = "الحالة: " .. msg
+	statusLbl.TextColor3 = col or Color3.fromRGB(120, 235, 175)
 end
 
-local function makeSection(name)
-	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, 0, 0, 22)
-	lbl.BackgroundTransparency = 1
-	lbl.Text = "— " .. name .. " —"
-	lbl.TextColor3 = Color3.fromRGB(120, 190, 255)
-	lbl.Font = Enum.Font.GothamBold
-	lbl.TextSize = 12
-	lbl.Parent = scroll
+local function section(txt)
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.new(1, 0, 0, 22)
+	l.BackgroundTransparency = 1
+	l.Text = "◆ " .. txt .. " ◆"
+	l.TextColor3 = Color3.fromRGB(255, 205, 95)
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = 12
+	l.Parent = scroll
 end
 
-local function makeToggle(text, defaultOn, callback)
-	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, 0, 0, 32)
-	btn.BackgroundColor3 = defaultOn and Color3.fromRGB(32, 130, 88) or Color3.fromRGB(30, 35, 46)
-	btn.Text = text .. (defaultOn and " : ON" or " : OFF")
-	btn.TextColor3 = Color3.fromRGB(240, 244, 252)
-	btn.Font = Enum.Font.GothamSemibold
-	btn.TextSize = 12
-	btn.Parent = scroll
-	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+local function toggleBtn(txt, cb)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, 0, 0, 34)
+	b.BackgroundColor3 = Color3.fromRGB(27, 30, 42)
+	b.Text = txt .. "  [ OFF ]"
+	b.TextColor3 = Color3.fromRGB(235, 238, 248)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 12
+	b.Parent = scroll
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 9)
 
-	local s = Instance.new("UIStroke", btn)
-	s.Color = Color3.fromRGB(55, 65, 85)
-	s.Thickness = 1
+	local bs = Instance.new("UIStroke", b)
+	bs.Color = Color3.fromRGB(65, 72, 95)
+	bs.Thickness = 1
 
-	local state = defaultOn
-	btn.MouseButton1Click:Connect(function()
-		state = not state
-		btn.Text = text .. (state and " : ON" or " : OFF")
-		btn.BackgroundColor3 = state and Color3.fromRGB(32, 130, 88) or Color3.fromRGB(30, 35, 46)
-		callback(state)
+	local active = false
+	b.MouseButton1Click:Connect(function()
+		active = not active
+		b.Text = txt .. (active and "  [ ON ]" or "  [ OFF ]")
+		local targetCol = active and Color3.fromRGB(34, 138, 92) or Color3.fromRGB(27, 30, 42)
+		TweenService:Create(b, TweenInfo.new(0.18), {BackgroundColor3 = targetCol}):Play()
+		cb(active)
 	end)
 end
 
-local function makeAction(text, col, callback)
-	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, 0, 0, 32)
-	btn.BackgroundColor3 = col
-	btn.Text = text
-	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-	btn.Font = Enum.Font.GothamSemibold
-	btn.TextSize = 12
-	btn.Parent = scroll
-	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
-	btn.MouseButton1Click:Connect(callback)
+local function actionBtn(txt, bgCol, cb)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, 0, 0, 34)
+	b.BackgroundColor3 = bgCol
+	b.Text = txt
+	b.TextColor3 = Color3.fromRGB(255, 255, 255)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 12
+	b.Parent = scroll
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 9)
+	b.MouseButton1Click:Connect(cb)
 end
 
--- نظام الطيران
+-- ضرب سريع وتكرار التفعيل مع الأشجار والأدوات القريبة
+local function triggerNearbyChop()
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not char or not hrp then return end
+
+	-- 1) تفعيل الأداة الحالية (فأس / أداة تقطيع)
+	local tool = char:FindFirstChildOfClass("Tool")
+	if tool then
+		pcall(function()
+			tool:Activate()
+		end)
+	end
+
+	-- 2) تفعيل ClickDetector أو ProximityPrompt على الأشجار/القطع القريبة بأمان
+	local count = 0
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if count >= 25 then break end -- حد أقصى لكل دورة لمنع التعليق والكراش
+		if obj:IsA("ClickDetector") and obj.Parent and obj.Parent:IsA("BasePart") then
+			if (obj.Parent.Position - hrp.Position).Magnitude <= 35 then
+				pcall(function() fireclickdetector(obj) end)
+				count += 1
+			end
+		elseif obj:IsA("ProximityPrompt") and obj.Parent and obj.Parent:IsA("BasePart") then
+			if (obj.Parent.Position - hrp.Position).Magnitude <= 35 then
+				pcall(function() fireproximityprompt(obj) end)
+				count += 1
+			end
+		end
+	end
+end
+
+task.spawn(function()
+	while true do
+		if vip.AutoChop then
+			triggerNearbyChop()
+		end
+		task.wait(vip.ChopSpeed)
+	end
+end)
+
+-- سحب الفواكه القريبة لتسريع التجميع
+task.spawn(function()
+	while task.wait(0.35) do
+		if vip.AutoFruit then
+			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				local pulled = 0
+				for _, obj in ipairs(workspace:GetDescendants()) do
+					if pulled >= 20 then break end
+					if obj:IsA("BasePart") and not obj.Anchored then
+						local n = string.lower(obj.Name)
+						if string.find(n, "fruit") or string.find(n, "apple") or string.find(n, "banana") or string.find(n, "berry") or string.find(n, "seed") then
+							if (obj.Position - hrp.Position).Magnitude <= 150 then
+								pcall(function()
+									obj.CFrame = hrp.CFrame
+								end)
+								pulled += 1
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end)
+
+-- الطيران
 local bv, bg
 local function setFly(state)
-	cfg.Fly = state
+	vip.Fly = state
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -187,7 +238,7 @@ local function setFly(state)
 		bg.MaxTorque = Vector3.one * 1e5
 		bg.P = 1e4
 		bg.CFrame = hrp.CFrame
-		setStatus("طيران مفعل (السرعة: " .. cfg.FlySpeed .. ")")
+		setStatus("الطيران مفعل (السرعة: " .. vip.FlySpeed .. ")")
 	else
 		if bv then bv:Destroy() bv = nil end
 		if bg then bg:Destroy() bg = nil end
@@ -196,7 +247,6 @@ local function setFly(state)
 	end
 end
 
--- التحديث المستمر
 RunService.RenderStepped:Connect(function()
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
@@ -204,11 +254,11 @@ RunService.RenderStepped:Connect(function()
 
 	if hum then
 		hum.UseJumpPower = true
-		hum.WalkSpeed = cfg.SpeedHack and cfg.WalkSpeed or 16
-		hum.JumpPower = cfg.SpeedHack and cfg.JumpPower or 50
+		hum.WalkSpeed = vip.FastMove and vip.WalkSpeed or 16
+		hum.JumpPower = vip.FastMove and vip.JumpPower or 50
 	end
 
-	if cfg.Noclip and char then
+	if vip.Noclip and char then
 		for _, part in ipairs(char:GetDescendants()) do
 			if part:IsA("BasePart") then
 				part.CanCollide = false
@@ -216,14 +266,7 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 
-	if cfg.Fullbright then
-		Lighting.Ambient = Color3.new(1, 1, 1)
-		Lighting.Brightness = 2
-		Lighting.ClockTime = 14
-		Lighting.FogEnd = 1e5
-	end
-
-	if cfg.Fly and hrp and bv and bg then
+	if vip.Fly and hrp and bv and bg then
 		local dir = Vector3.zero
 		if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += camera.CFrame.LookVector end
 		if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= camera.CFrame.LookVector end
@@ -232,117 +275,73 @@ RunService.RenderStepped:Connect(function()
 		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.yAxis end
 		if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.yAxis end
 
-		bv.Velocity = (dir.Magnitude > 0 and dir.Unit or Vector3.zero) * cfg.FlySpeed
+		bv.Velocity = (dir.Magnitude > 0 and dir.Unit or Vector3.zero) * vip.FlySpeed
 		bg.CFrame = camera.CFrame
-	end
-end)
-
--- قفز لا نهائي
-UserInputService.JumpRequest:Connect(function()
-	if cfg.InfJump then
-		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
-	end
-end)
-
--- انتقال بالماوس (Ctrl + كليك يسار)
-mouse.Button1Down:Connect(function()
-	if cfg.ClickTP and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
-		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if hrp and mouse.Hit then
-			hrp.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
-			setStatus("انتقال سريع لمؤشر الماوس")
-		end
-	end
-end)
-
--- سحب الفواكه القريبة (مفيد في Chop a Tree and Grow an Egg)
-task.spawn(function()
-	while task.wait(0.35) do
-		if cfg.AutoFruit then
-			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-			if hrp then
-				for _, obj in ipairs(workspace:GetDescendants()) do
-					if obj:IsA("BasePart") and not obj.Anchored then
-						local n = string.lower(obj.Name)
-						if string.find(n, "fruit") or string.find(n, "apple") or string.find(n, "banana") or string.find(n, "berry") then
-							if (obj.Position - hrp.Position).Magnitude < 140 then
-								obj.CFrame = hrp.CFrame
-							end
-						end
-					end
-				end
-			end
-		end
 	end
 end)
 
 player.CharacterAdded:Connect(function()
 	task.wait(0.6)
-	if cfg.Fly then setFly(false) end
+	if vip.Fly then setFly(false) end
 end)
 
--- الأقسام والأزرار
-makeSection("الحركة والطيران")
-makeToggle("طيران حر (F)", false, setFly)
-makeToggle("اختراق الجدران (G)", false, function(v)
-	cfg.Noclip = v
-	setStatus(v and "اختراق الجدران مفعل" or "اختراق الجدران متوقف")
+-- الأقسام
+section("التقطيع والجمع")
+toggleBtn("ضرب فائق التتابع (Turbo Chop)", function(v)
+	vip.AutoChop = v
+	setStatus(v and "الضرب السريع مفعل (ضغط متواصل)" or "الضرب السريع متوقف")
 end)
-makeToggle("سرعة وقفز عالي", false, function(v)
-	cfg.SpeedHack = v
-	setStatus(v and "السرعة والقفز العالي مفعل" or "السرعة الطبيعية")
+actionBtn("تبديل سرعة الضرب (0.06s - 0.20s)", Color3.fromRGB(115, 72, 25), function()
+	if vip.ChopSpeed <= 0.06 then
+		vip.ChopSpeed = 0.20
+	elseif vip.ChopSpeed <= 0.12 then
+		vip.ChopSpeed = 0.06
+	else
+		vip.ChopSpeed = 0.10
+	end
+	setStatus("فاصل الضرب الحالي: " .. tostring(vip.ChopSpeed) .. "s")
 end)
-makeToggle("قفز لا نهائي (Inf Jump)", false, function(v)
-	cfg.InfJump = v
-	setStatus(v and "القفز اللانهائي مفعل" or "القفز اللانهائي متوقف")
-end)
-makeAction("تغيير سرعة الطيران (+20)", Color3.fromRGB(58, 74, 108), function()
-	cfg.FlySpeed = (cfg.FlySpeed >= 200) and 60 or (cfg.FlySpeed + 20)
-	setStatus("سرعة الطيران: " .. cfg.FlySpeed)
-end)
-
-makeSection("الانتقال والجمع")
-makeToggle("انتقال بالماوس (Ctrl+Click)", false, function(v)
-	cfg.ClickTP = v
-	setStatus(v and "اضغط Ctrl + كليك يسار" or "الانتقال بالماوس متوقف")
-end)
-makeToggle("سحب الفواكه القريبة", false, function(v)
-	cfg.AutoFruit = v
+toggleBtn("سحب الفواكه القريبة تلقائياً", function(v)
+	vip.AutoFruit = v
 	setStatus(v and "سحب الفواكه مفعل" or "سحب الفواكه متوقف")
 end)
-makeAction("حفظ موقعي الحالي", Color3.fromRGB(45, 92, 165), function()
-	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if hrp then cfg.SavedPos = hrp.CFrame; setStatus("تم حفظ الموقع") end
-end)
-makeAction("انتقال للموقع المحفوظ", Color3.fromRGB(92, 62, 155), function()
-	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if hrp and cfg.SavedPos then hrp.CFrame = cfg.SavedPos + Vector3.new(0, 3, 0); setStatus("تم الانتقال للموقع المحفوظ") else setStatus("احفظ موقعاً أولاً") end
-end)
 
-makeSection("الإضاءة والحماية")
-makeToggle("إضاءة كاملة (Fullbright)", false, function(v)
-	cfg.Fullbright = v
-	if not v then
-		Lighting.Ambient = origLight.Ambient
-		Lighting.Brightness = origLight.Brightness
-		Lighting.ClockTime = origLight.ClockTime
-		Lighting.FogEnd = origLight.FogEnd
-	end
-	setStatus(v and "إضاءة كاملة مفعلة" or "إضاءة الماب الأصلية")
+section("الحركة والعودة للبيضة")
+toggleBtn("طيران VIP (F)", function(v)
+	setFly(v)
 end)
-makeToggle("منع الطرد عند الخمول (Anti-AFK)", true, function(v)
-	cfg.AntiAFK = v
-	setStatus(v and "Anti-AFK مفعل" or "Anti-AFK متوقف")
+toggleBtn("اختراق الجدران (G)", function(v)
+	vip.Noclip = v
+	setStatus(v and "اختراق الجدران مفعل" or "اختراق الجدران متوقف")
+end)
+toggleBtn("سرعة وقفز عالي", function(v)
+	vip.FastMove = v
+	setStatus(v and "السرعة والقفز العالي مفعل" or "السرعة الطبيعية")
+end)
+actionBtn("حفظ موقع القاعدة / البيضة", Color3.fromRGB(45, 95, 175), function()
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		vip.SavedBase = hrp.CFrame
+		setStatus("تم حفظ موقع القاعدة بنجاح")
+	end
+end)
+actionBtn("عودة سريعة للقاعدة / البيضة", Color3.fromRGB(102, 58, 175), function()
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if hrp and vip.SavedBase then
+		hrp.CFrame = vip.SavedBase + Vector3.new(0, 3, 0)
+		setStatus("تمت العودة إلى القاعدة")
+	else
+		setStatus("احفظ موقع القاعدة أولاً", Color3.fromRGB(255, 170, 80))
+	end
 end)
 
 UserInputService.InputBegan:Connect(function(input, gp)
 	if gp then return end
 	if input.KeyCode == Enum.KeyCode.F then
-		setFly(not cfg.Fly)
+		setFly(not vip.Fly)
 	elseif input.KeyCode == Enum.KeyCode.G then
-		cfg.Noclip = not cfg.Noclip
-		setStatus(cfg.Noclip and "اختراق الجدران مفعل" or "اختراق الجدران متوقف")
+		vip.Noclip = not vip.Noclip
+		setStatus(vip.Noclip and "اختراق الجدران مفعل" or "اختراق الجدران متوقف")
 	elseif input.KeyCode == Enum.KeyCode.RightShift then
 		main.Visible = not main.Visible
 	end
